@@ -64,47 +64,18 @@ rm -r "$venturi"
 update-mime-database /usr/share/mime
 
 # Terra ships disabled in Bazzite: enable it only for this transaction.
-# uwsm runs the Hyprland session: it reaches graphical-session.target (Sunshine) and runs XDG autostart.
 # Terra's regional caches can briefly serve repomd.xml and its .asc from different regenerations
 # ("Bad PGP signature" on GitHub runners): retry until they match again.
 for try in 1 2 3 4 5; do
-    dnf5 install -y --enablerepo=terra coolercontrol uwsm && break
+    dnf5 install -y --enablerepo=terra coolercontrol && break
     (( try < 5 )) || exit 1
     dnf5 clean metadata
     sleep 60
 done
 
 # Sunshine runs from LizardByte's COPR, not the Flatpak: the Flatpak sandbox hides the Wayland capture
-# protocols and xdg-desktop-portal-hyprland has no RemoteDesktop, so only the RPM (cap_sys_admin, KMS/wlr capture) streams.
-# Hyprland, a secondary GDM session for now. Not in Fedora; sdegler's COPR (successor of solopasha's)
-# tracks upstream releases. DMS (bar, launcher, notifications, lock, idle, polkit, clipboard) comes from
-# its upstream COPRs; quickshell too, as Fedora's is an old git snapshot. No dms-greeter: GDM stays for now.
-# includepkgs keeps everything else (kitty, cliphist, ghostty...) on Fedora's builds.
-cat > /etc/yum.repos.d/hyprland.repo <<'REPO'
-[copr-sdegler-hyprland]
-name=Copr sdegler/hyprland
-baseurl=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/fedora-$releasever-$basearch/
-enabled=1
-gpgcheck=1
-gpgkey=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/pubkey.gpg
-includepkgs=hypr*,aquamarine,glaze,xdg-desktop-portal-hyprland
-
-[copr-avengemedia-dms]
-name=Copr avengemedia/dms
-baseurl=https://download.copr.fedorainfracloud.org/results/avengemedia/dms/fedora-$releasever-$basearch/
-enabled=1
-gpgcheck=1
-gpgkey=https://download.copr.fedorainfracloud.org/results/avengemedia/dms/pubkey.gpg
-includepkgs=dms,dms-cli
-
-[copr-avengemedia-danklinux]
-name=Copr avengemedia/danklinux
-baseurl=https://download.copr.fedorainfracloud.org/results/avengemedia/danklinux/fedora-$releasever-$basearch/
-enabled=1
-gpgcheck=1
-gpgkey=https://download.copr.fedorainfracloud.org/results/avengemedia/danklinux/pubkey.gpg
-includepkgs=quickshell,cpptrace,dgop,danksearch,matugen
-
+# protocols, the RPM (cap_sys_admin) captures through KMS in any session.
+cat > /etc/yum.repos.d/sunshine.repo <<'REPO'
 [copr-lizardbyte-stable]
 name=Copr lizardbyte/stable
 baseurl=https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/fedora-$releasever-$basearch/
@@ -113,14 +84,13 @@ gpgcheck=1
 gpgkey=https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubkey.gpg
 includepkgs=Sunshine
 REPO
-dnf5 install -y \
-    hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland dms quickshell danksearch matugen \
-    Sunshine fuzzel grim slurp swappy wl-clipboard brightnessctl playerctl pavucontrol kdeconnectd
-rm /etc/yum.repos.d/hyprland.repo
-# The COPR can lag upstream by weeks: warn only, so the rest of the image keeps updating daily.
-hypr_have=$(rpm -q --qf '%{VERSION}' hyprland)
-hypr_latest=$(latest_version hyprwm/Hyprland)
-[[ $hypr_have == "$hypr_latest" ]] || echo "WARNING: Hyprland $hypr_have from the COPR, upstream is at $hypr_latest" >&2
+dnf5 install -y Sunshine
+rm /etc/yum.repos.d/sunshine.repo
+
+# COSMIC from Fedora's own repos, a secondary GDM session next to GNOME.
+# cosmic-session pulls in cosmic-greeter: GDM must stay the display manager.
+dnf5 install -y cosmic-session
+[[ $(readlink /etc/systemd/system/display-manager.service) == *gdm.service ]]
 
 # Trivalent from secureblue; repo removed afterwards, the daily build keeps it updated
 cat > /etc/yum.repos.d/secureblue.repo <<'REPO'
