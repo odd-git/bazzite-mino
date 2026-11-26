@@ -91,6 +91,13 @@ rm /etc/yum.repos.d/sunshine.repo
 # cosmic-session pulls in cosmic-greeter: GDM must stay the display manager.
 dnf5 install -y cosmic-session
 [[ $(readlink /etc/systemd/system/display-manager.service) == *gdm.service ]]
+# System defaults, written after the install since the packages own these files.
+# Fedora turns apply_theme_global on: COSMIC would then rewrite ~/.config/gtk-{3,4}.0, qt5ct/qt6ct and
+# kdeglobals, overwriting GNOME's Rewaita theme. Wallpaper: the same one GNOME gets.
+cosmic=/usr/share/cosmic
+echo false > $cosmic/com.system76.CosmicTk/v1/apply_theme_global
+sed -i 's|source: Path(".*")|source: Path("/usr/share/backgrounds/mino/wallpaper.png")|' $cosmic/com.system76.CosmicBackground/v1/all
+grep -q 'mino/wallpaper.png' $cosmic/com.system76.CosmicBackground/v1/all
 
 # Trivalent from secureblue; repo removed afterwards, the daily build keeps it updated
 cat > /etc/yum.repos.d/secureblue.repo <<'REPO'
