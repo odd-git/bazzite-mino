@@ -99,6 +99,24 @@ echo false > $cosmic/com.system76.CosmicTk/v1/apply_theme_global
 sed -i 's|source: Path(".*")|source: Path("/usr/share/backgrounds/mino/wallpaper.png")|' $cosmic/com.system76.CosmicBackground/v1/all
 grep -q 'mino/wallpaper.png' $cosmic/com.system76.CosmicBackground/v1/all
 
+# PaperWM (GNOME extension): not packaged and its releases carry no zip. Tags follow GNOME's major
+# version, so take the newest tag for the shell we ship. If GNOME moves ahead of PaperWM, warn and
+# build without it rather than blocking the daily image. Same file set as upstream's `make release`.
+shell_major=$(rpm -q --qf '%{VERSION}' gnome-shell); shell_major=${shell_major%%.*}
+paperwm_tag=$(git ls-remote --tags --refs --sort=-v:refname https://github.com/paperwm/PaperWM "v${shell_major}.*" | head -1)
+paperwm_tag=${paperwm_tag##*/}
+if [[ -n $paperwm_tag ]]; then
+    paperwm=$(mktemp -d)
+    curl -fsSL "https://github.com/paperwm/PaperWM/archive/refs/tags/${paperwm_tag}.tar.gz" | tar -xz -C "$paperwm" --strip-components=1
+    ext=/usr/share/gnome-shell/extensions/paperwm@paperwm.github.com
+    mkdir -p "$ext"
+    (cd "$paperwm" && cp -r ./*.js ./*.ui resources config schemas metadata.json stylesheet.css LICENSE "$ext/")
+    glib-compile-schemas "$ext/schemas"
+    rm -r "$paperwm"
+else
+    echo "WARNING: no PaperWM release for GNOME $shell_major yet, image built without it" >&2
+fi
+
 # Trivalent from secureblue; repo removed afterwards, the daily build keeps it updated
 cat > /etc/yum.repos.d/secureblue.repo <<'REPO'
 [secureblue]
