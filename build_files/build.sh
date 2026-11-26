@@ -63,12 +63,12 @@ ln -sf /usr/lib/venturi/bin/vv-app /usr/bin/vv-app
 rm -r "$venturi"
 update-mime-database /usr/share/mime
 
-# Terra ships disabled in Bazzite: enable it only for this transaction.
+# Terra ships disabled in Bazzite: enable it only for this transaction (yazi is only there).
 # uwsm runs the Hyprland session: it reaches graphical-session.target (Sunshine) and runs XDG autostart.
 # Terra's regional caches can briefly serve repomd.xml and its .asc from different regenerations
 # ("Bad PGP signature" on GitHub runners): retry until they match again.
 for try in 1 2 3 4 5; do
-    dnf5 install -y --enablerepo=terra coolercontrol uwsm && break
+    dnf5 install -y --enablerepo=terra coolercontrol uwsm yazi && break
     (( try < 5 )) || exit 1
     dnf5 clean metadata
     sleep 60
@@ -109,7 +109,7 @@ REPO
 dnf5 install -y \
     hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland \
     hyprlock hypridle hyprpaper hyprpolkitagent quickshell \
-    Sunshine fuzzel grim slurp wl-clipboard brightnessctl playerctl cava jq
+    Sunshine fuzzel grim slurp wl-clipboard brightnessctl playerctl cava jq lazygit
 rm /etc/yum.repos.d/hyprland.repo
 # The COPR can lag upstream by weeks: warn only, so the rest of the image keeps updating daily.
 hypr_have=$(rpm -q --qf '%{VERSION}' hyprland)
