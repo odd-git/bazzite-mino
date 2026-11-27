@@ -105,11 +105,12 @@ gpgkey=https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/pubk
 includepkgs=Sunshine
 REPO
 # Minimal session: the island (quickshell) is bar, notifications and OSD; fuzzel launches apps;
-# hyprlock/hypridle lock, hyprpaper draws the wallpaper. cava, playerctl, brightnessctl, jq feed the island.
+# hyprlock/hypridle lock, hyprpaper draws the wallpaper, hyprsunset is the night light (COPR). cava, playerctl,
+# brightnessctl, jq feed the island; cliphist keeps the clipboard history (Fedora).
 dnf5 install -y \
     hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland \
     hyprlock hypridle hyprpaper hyprpolkitagent quickshell \
-    Sunshine fuzzel grim slurp wl-clipboard brightnessctl playerctl cava jq lazygit
+    Sunshine fuzzel grim slurp wl-clipboard cliphist brightnessctl playerctl cava jq lazygit hyprsunset
 rm /etc/yum.repos.d/hyprland.repo
 # The COPR can lag upstream by weeks: warn only, so the rest of the image keeps updating daily.
 hypr_have=$(rpm -q --qf '%{VERSION}' hyprland)
