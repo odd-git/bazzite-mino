@@ -110,7 +110,7 @@ REPO
 # annotates screenshots, wf-recorder records the screen (Fedora).
 dnf5 install -y \
     hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland \
-    hyprlock hypridle hyprpaper hyprpolkitagent quickshell \
+    hyprlock hypridle hyprpaper hyprpolkitagent hyprpicker quickshell \
     Sunshine fuzzel grim slurp wl-clipboard cliphist brightnessctl playerctl cava jq lazygit hyprsunset \
     udiskie satty wf-recorder
 rm /etc/yum.repos.d/hyprland.repo
