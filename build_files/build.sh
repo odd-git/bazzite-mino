@@ -86,7 +86,7 @@ baseurl=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/fedo
 enabled=1
 gpgcheck=1
 gpgkey=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/pubkey.gpg
-includepkgs=hypr*,aquamarine,glaze,xdg-desktop-portal-hyprland
+includepkgs=hypr*,aquamarine,glaze,xdg-desktop-portal-hyprland,satty
 
 [copr-avengemedia-danklinux]
 name=Copr avengemedia/danklinux
@@ -107,7 +107,7 @@ REPO
 # Minimal session: the island (quickshell) is bar, notifications and OSD; fuzzel launches apps;
 # hyprlock/hypridle lock, hyprpaper draws the wallpaper, hyprsunset is the night light (COPR). cava, playerctl,
 # brightnessctl, jq feed the island; cliphist keeps the clipboard history, udiskie mounts USB drives, satty
-# annotates screenshots, wf-recorder records the screen (Fedora).
+# annotates screenshots (sdegler COPR), wf-recorder records the screen (Fedora).
 dnf5 install -y \
     hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland \
     hyprlock hypridle hyprpaper hyprpolkitagent hyprpicker quickshell \
