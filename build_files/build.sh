@@ -63,6 +63,14 @@ ln -sf /usr/lib/venturi/bin/vv-app /usr/bin/vv-app
 rm -r "$venturi"
 update-mime-database /usr/share/mime
 
+# Ollama (local LLMs): Fedora's package lags months behind. The release tarball is bin/ + lib/ollama/,
+# the binary finds its runners via ../lib/ollama. CUDA runners (~1.3 GB) are useless on AMD: the 780M
+# runs through Vulkan. Served by a user unit (system_files/usr/lib/systemd/user/ollama.service).
+OLLAMA_VERSION=$(latest_version ollama/ollama)
+curl -fsSL "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst" |
+    tar --zstd -x -C /usr --exclude='lib/ollama/cuda_v*'
+/usr/bin/ollama --version
+
 # Terra ships disabled in Bazzite: enable it only for this transaction (yazi is only there).
 # uwsm runs the Hyprland session: it reaches graphical-session.target (Sunshine) and runs XDG autostart.
 # Terra's regional caches can briefly serve repomd.xml and its .asc from different regenerations
@@ -158,3 +166,4 @@ sed -i '/^Hidden=true/d' /usr/share/applications/btop.desktop
 ### Services
 
 systemctl enable coolercontrold.service lactd.service tailscaled.service amdgpu-mclk-audiofix.service
+systemctl --global enable ollama.service

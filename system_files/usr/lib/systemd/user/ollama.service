@@ -1,0 +1,16 @@
+[Unit]
+Description=Ollama (local LLM server, 127.0.0.1:11434)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ollama serve
+# The 780M is an iGPU: Ollama drops it unless told otherwise, and only reaches it through Vulkan.
+Environment=OLLAMA_VULKAN=1 OLLAMA_IGPU_ENABLE=1
+# Claude Code (claude-local) needs 64k: at 32k its ~10k system prompt already crosses the auto-compact
+# threshold. q8_0 KV cache halves the memory (needs flash attention).
+Environment=OLLAMA_CONTEXT_LENGTH=65536 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0
+Environment=OLLAMA_KEEP_ALIVE=10m
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
