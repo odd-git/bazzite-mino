@@ -47,6 +47,12 @@ dnf5 install -y \
     "https://github.com/storytold/craft-launcher/releases/download/v${CRAFT_VERSION}/artcraft-launcher-${CRAFT_VERSION}-linux-x86_64.rpm" \
     "https://github.com/storytold/soundcraft/releases/download/v${SOUNDCRAFT_VERSION}/soundcraft-${SOUNDCRAFT_VERSION}-linux-x86_64.rpm"
 
+# Phone link: KDE Connect instead of Bazzite's GSConnect. GSConnect's clipboard lives inside GNOME Shell,
+# KDE Connect syncs it on any Wayland compositor (data-control) and starts from XDG autostart.
+# Both bind 1716 with different identities: Nautilus' gsconnect plugin would wake the second one.
+dnf5 remove -y gnome-shell-extension-gsconnect nautilus-gsconnect
+dnf5 install -y kde-connect
+
 # Venturi ships only as an AppImage: extract it at build time (no FUSE needed at runtime).
 # The binary finds its bundled libs via RPATH $ORIGIN/../lib.
 VENTURI_VERSION=$(latest_version VenturiVideo/Venturi)
