@@ -1,0 +1,5 @@
+# IQUNIX F60 (320f:502d) laid on top of the laptop: while it is plugged in, the built-in keyboard is
+# inhibited (kernel-level, works in GNOME and Hyprland alike) and the user unit external-keyboard.service
+# switches GNOME to the US layout. Hyprland sets US for this device in hyprland.lua (hl.device).
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="input*", ENV{PRODUCT}=="3/320f/502d/*", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}+="external-keyboard.service", RUN+="/bin/sh -c 'for f in /sys/devices/platform/i8042/serio0/input/input*/inhibited; do echo 1 > $$f; done'"
+ACTION=="remove", SUBSYSTEM=="input", KERNEL=="input*", ENV{PRODUCT}=="3/320f/502d/*", RUN+="/bin/sh -c 'for f in /sys/devices/platform/i8042/serio0/input/input*/inhibited; do echo 0 > $$f; done'"

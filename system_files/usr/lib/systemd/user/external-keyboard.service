@@ -1,0 +1,11 @@
+# Pulled in by udev (99-external-keyboard.rules) while the IQUNIX F60 is plugged in; stops once its device
+# units are gone. GNOME has one layout for all keyboards and the built-in one is inhibited meanwhile.
+[Unit]
+Description=US layout while the external keyboard is plugged in
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us')]"
+ExecStop=gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'it')]"
