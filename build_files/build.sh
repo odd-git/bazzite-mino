@@ -53,6 +53,20 @@ dnf5 install -y \
 dnf5 remove -y gnome-shell-extension-gsconnect nautilus-gsconnect
 dnf5 install -y kde-connect
 
+# Windows VST3/CLAP plugins on Linux: yabridge bridges them through Wine. yabridge has no distro package or
+# COPR and its last release is 5.1.1 (Nov 2024), so the version is pinned (latest_version can't parse its tags).
+# Plugins live in a dedicated prefix (WINEPREFIX=~/.wine-audio), never shared with Heroic's game prefixes.
+dnf5 install -y wine-core wine-pulseaudio
+YABRIDGE_VERSION=5.1.1
+yabridge=$(mktemp -d)
+curl -fsSL "https://github.com/robbert-vdh/yabridge/releases/download/${YABRIDGE_VERSION}/yabridge-${YABRIDGE_VERSION}.tar.gz" \
+    | tar xz -C "$yabridge"
+# Flat in /usr/lib: the chainloaders look there for libyabridge-*.so (and yabridge-host.exe next to it) when
+# $XDG_DATA_HOME/yabridge is missing, as in hosts that scan with a different environment (SoundCraft).
+cp -a "$yabridge"/yabridge/lib*.so "$yabridge"/yabridge/yabridge-host* /usr/lib/
+install -m 0755 "$yabridge"/yabridge/yabridgectl /usr/bin/yabridgectl
+rm -rf "$yabridge"
+
 # Venturi ships only as an AppImage: extract it at build time (no FUSE needed at runtime).
 # The binary finds its bundled libs via RPATH $ORIGIN/../lib.
 VENTURI_VERSION=$(latest_version VenturiVideo/Venturi)
