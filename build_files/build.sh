@@ -61,9 +61,10 @@ YABRIDGE_VERSION=5.1.1
 yabridge=$(mktemp -d)
 curl -fsSL "https://github.com/robbert-vdh/yabridge/releases/download/${YABRIDGE_VERSION}/yabridge-${YABRIDGE_VERSION}.tar.gz" \
     | tar xz -C "$yabridge"
-# Flat in /usr/lib: the chainloaders look there for libyabridge-*.so (and yabridge-host.exe next to it) when
+# The chainloaders look in /usr/lib for libyabridge-*.so and in PATH for yabridge-host.exe (+ its .so) when
 # $XDG_DATA_HOME/yabridge is missing, as in hosts that scan with a different environment (SoundCraft).
-cp -a "$yabridge"/yabridge/lib*.so "$yabridge"/yabridge/yabridge-host* /usr/lib/
+cp -a "$yabridge"/yabridge/lib*.so /usr/lib/
+cp -a "$yabridge"/yabridge/yabridge-host* /usr/bin/
 install -m 0755 "$yabridge"/yabridge/yabridgectl /usr/bin/yabridgectl
 rm -rf "$yabridge"
 
