@@ -8,6 +8,7 @@ com.github.tchx84.Flatseal
 com.heroicgameslauncher.hgl
 com.mattjakeman.ExtensionManager
 com.obsproject.Studio
+com.obsproject.Studio.Plugin.DroidCam
 com.protonvpn.www
 com.ranfdev.DistroShelf
 com.tutanota.Tutanota
