@@ -92,6 +92,13 @@ curl -fsSL "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION
     tar --zstd -x -C /usr --exclude='lib/ollama/cuda_v*'
 /usr/bin/ollama --version
 
+# opencode (terminal coding agent): not in Fedora. The release tarball holds a single binary; /usr is
+# read-only, so updates come with the daily build and not from its self-updater.
+OPENCODE_VERSION=$(latest_version anomalyco/opencode)
+curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-x64.tar.gz" |
+    tar -xz -C /usr/bin --no-same-owner opencode
+HOME=/tmp /usr/bin/opencode --version  # it writes logs and state to $HOME even here
+
 # Terra ships disabled in Bazzite: enable it only for this transaction (yazi is only there).
 # uwsm runs the Hyprland session: it reaches graphical-session.target (Sunshine) and runs XDG autostart.
 # Terra's regional caches can briefly serve repomd.xml and its .asc from different regenerations
