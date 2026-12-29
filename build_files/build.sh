@@ -143,12 +143,12 @@ REPO
 # Minimal session: the island (quickshell) is bar, notifications and OSD; fuzzel launches apps;
 # hyprlock/hypridle lock, hyprpaper draws the wallpaper, hyprsunset is the night light (COPR). cava, playerctl,
 # brightnessctl, jq feed the island; cliphist keeps the clipboard history, udiskie mounts USB drives, satty
-# annotates screenshots (sdegler COPR), wf-recorder records the screen (Fedora).
+# annotates screenshots (sdegler COPR), wf-recorder records the screen, system-config-printer shows print jobs (Fedora).
 dnf5 install -y \
     hyprland hyprland-uwsm hyprland-guiutils xdg-desktop-portal-hyprland \
     hyprlock hypridle hyprpaper hyprpolkitagent hyprpicker quickshell \
     Sunshine fuzzel grim slurp wl-clipboard cliphist brightnessctl playerctl cava jq lazygit hyprsunset \
-    udiskie satty wf-recorder
+    udiskie satty wf-recorder system-config-printer
 rm /etc/yum.repos.d/hyprland.repo
 # The COPR can lag upstream by weeks: warn only, so the rest of the image keeps updating daily.
 hypr_have=$(rpm -q --qf '%{VERSION}' hyprland)
