@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Odysseus
+Comment=Spazio di lavoro AI locale
+Exec=/usr/libexec/mino/odysseus.sh
+Icon=odysseus
+Categories=Utility;
+Actions=stop;
+
+[Desktop Action stop]
+Name=Spegni Odysseus
+Exec=systemctl --user stop odysseus-pod.service

@@ -1,0 +1,12 @@
+# Odysseus (self-hosted AI workspace) on rootless Podman: upstream's docker-compose.yml as a pod.
+# No [Install]: it runs only when opened from the menu (odysseus.desktop), never at login.
+[Unit]
+Description=Odysseus AI workspace (http://localhost:7011)
+
+[Pod]
+PodName=odysseus
+# The containers share localhost. From outside only the web UI is reachable, and only from this computer.
+PublishPort=127.0.0.1:7011:7000
+# Of the services on this computer's loopback they reach one: Ollama. It listens on IPv4 only, and "localhost" would try
+# IPv6 first: hence -4.
+Network=pasta:-4,-T,11434

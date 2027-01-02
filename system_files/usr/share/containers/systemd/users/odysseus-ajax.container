@@ -1,0 +1,20 @@
+# Ajax, Odysseus's own 9B model, on the iGPU through Vulkan. Odysseus' image has no AMD Vulkan driver, and
+# its "Add this computer" wants Docker, sshd and a key that logs in as you: this does the same job without.
+[Unit]
+Description=Ajax model for Odysseus (llama.cpp)
+
+[Container]
+ContainerName=odysseus-ajax
+Pod=odysseus.pod
+Image=ghcr.io/ggml-org/llama.cpp:server-vulkan
+Pull=newer
+AddDevice=/dev/dri/renderD128
+Volume=odysseus-models:/models
+Volume=/usr/share/mino/odysseus/ajax.sh:/ajax.sh:ro
+Entrypoint=sh
+Exec=/ajax.sh
+
+[Service]
+TimeoutStartSec=900
+Restart=on-failure
+RestartSec=30

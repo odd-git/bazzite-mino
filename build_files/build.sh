@@ -99,6 +99,22 @@ curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_
     tar -xz -C /usr/bin --no-same-owner opencode
 HOME=/tmp /usr/bin/opencode --version  # it writes logs and state to $HOME even here
 
+# Odysseus (AI workspace) runs in rootless Podman: the quadlets are in system_files, the images are pulled at
+# first launch. ChromaDB and SearXNG follow the versions upstream tests together; if the file can't be read,
+# the pins in the repo stay.
+odysseus=https://raw.githubusercontent.com/odysseus-dev/odysseus/main
+units=/usr/share/containers/systemd/users
+compose=$(curl -fsSL "$odysseus/docker-compose.yml" || true)
+for image in chromadb/chroma searxng/searxng; do
+    pin=$(grep -oP -m1 "image: \Kdocker\.io/$image:[\w.-]+@sha256:[0-9a-f]{64}$" <<< "$compose" || true)
+    [[ -n $pin ]] || { echo "WARNING: no upstream pin for $image, keeping the one in the repo" >&2; continue; }
+    sed -i "s|^Image=docker\.io/$image:.*|Image=$pin|" "$units"/odysseus-*.container
+done
+curl -fsSL --create-dirs -o /usr/share/icons/hicolor/512x512/apps/odysseus.png "$odysseus/static/icons/icon-512.png" ||
+    echo "WARNING: no icon for Odysseus" >&2
+# quadlet only logs a broken unit at login: fail here instead
+QUADLET_UNIT_DIRS=$units /usr/lib/systemd/user-generators/podman-user-generator --user --dryrun >/dev/null
+
 # Terra ships disabled in Bazzite: enable it only for this transaction (yazi is only there).
 # uwsm runs the Hyprland session: it reaches graphical-session.target (Sunshine) and runs XDG autostart.
 # Terra's regional caches can briefly serve repomd.xml and its .asc from different regenerations

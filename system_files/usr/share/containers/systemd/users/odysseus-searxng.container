@@ -1,0 +1,17 @@
+[Unit]
+Description=Odysseus web search (SearXNG)
+
+[Container]
+ContainerName=odysseus-searxng
+Pod=odysseus.pod
+# Upstream's pin: build.sh refreshes it from their docker-compose.yml.
+Image=docker.io/searxng/searxng:2026.10.24-ef0ec03da@sha256:7c7cbe509429e82755104b2a95f52085a98633c95d53f44e4e905fa3a59f08c8
+User=977:977
+DropCapability=all
+NoNewPrivileges=true
+# The entrypoint copies the template to settings.yml and puts a random key in place of "ultrasecretkey".
+Volume=/usr/share/mino/odysseus/searxng.yml:/usr/local/searxng/settings.template.yml:ro
+Environment=SEARXNG_PORT=8888 GRANIAN_HOST=127.0.0.1
+
+[Service]
+TimeoutStartSec=900
