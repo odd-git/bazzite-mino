@@ -1,0 +1,4 @@
+# Upstream's image plus the AMD Vulkan driver: without it Cookbook runs models on the CPU.
+# vulkaninfo is how Cookbook tells that the GPU works through Vulkan and not ROCm.
+FROM ghcr.io/odysseus-dev/odysseus:latest
+RUN apt-get update && apt-get install -y --no-install-recommends mesa-vulkan-drivers vulkan-tools && rm -rf /var/lib/apt/lists/*

@@ -6,9 +6,9 @@ After=odysseus-chromadb.service odysseus-searxng.service
 [Container]
 ContainerName=odysseus
 Pod=odysseus.pod
-Image=ghcr.io/odysseus-dev/odysseus:latest
-# Several releases a week: take the new one at launch, or the local one when offline.
-Pull=newer
+Image=odysseus.build
+# Cookbook downloads, updates and runs the models in here, on the iGPU.
+AddDevice=/dev/dri/renderD128
 Volume=odysseus-data:/app/data
 Volume=odysseus-logs:/app/logs
 Volume=odysseus-ssh:/app/.ssh
@@ -17,6 +17,3 @@ Volume=odysseus-local:/app/.local
 Environment=ODYSSEUS_COMPOSE_SPLIT_STORAGE=1 ODYSSEUS_BROWSER_MCP_CACHE=/app/.local/playwright-mcp-cache
 Environment=SEARXNG_INSTANCE=http://127.0.0.1:8888 CHROMADB_HOST=127.0.0.1 CHROMADB_PORT=8100
 Environment=AUTH_ENABLED=true APP_BIND=127.0.0.1 OAUTH_REDIRECT_BASE_URL=http://localhost:7011
-
-[Service]
-TimeoutStartSec=1800

@@ -1,0 +1,12 @@
+[Unit]
+Description=Odysseus image with the AMD Vulkan driver
+
+[Build]
+ImageTag=localhost/odysseus:latest
+File=/usr/share/mino/odysseus/Containerfile
+SetWorkingDirectory=/usr/share/mino/odysseus
+# Several releases a week: take the new one at the first launch after login, or the local one when offline.
+Pull=newer
+
+[Service]
+TimeoutStartSec=1800
