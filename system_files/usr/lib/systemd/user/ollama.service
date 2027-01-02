@@ -1,6 +1,8 @@
 [Unit]
 Description=Ollama (local LLM server, 127.0.0.1:11434)
 After=network-online.target
+# Enabled for every user: without this GDM's login screen starts its own, keeps the port and yours fails.
+ConditionPathIsDirectory=/var/home/%u
 
 [Service]
 ExecStart=/usr/bin/ollama serve
